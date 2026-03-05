@@ -1,0 +1,120 @@
+<app-header />
+
+<div class="page-content">
+
+  <!-- ── Filter + action bar ───────────────────────────────────────── -->
+  <div class="filter-bar">
+    <mat-button-toggle-group
+      [value]="activeFilter()"
+      (change)="activeFilter.set($event.value)"
+      hideSingleSelectionIndicator
+    >
+      <mat-button-toggle value="ALL">
+        All&nbsp;<span class="count">{{ counts().ALL }}</span>
+      </mat-button-toggle>
+      <mat-button-toggle value="TO_DO">
+        To&nbsp;Do&nbsp;<span class="count">{{ counts().TO_DO }}</span>
+      </mat-button-toggle>
+      <mat-button-toggle value="IN_PROGRESS">
+        In&nbsp;Progress&nbsp;<span class="count">{{ counts().IN_PROGRESS }}</span>
+      </mat-button-toggle>
+      <mat-button-toggle value="DONE">
+        Done&nbsp;<span class="count">{{ counts().DONE }}</span>
+      </mat-button-toggle>
+    </mat-button-toggle-group>
+
+    <button mat-raised-button color="primary" (click)="openCreateDialog()">
+      <mat-icon>add</mat-icon>
+      New Task
+    </button>
+  </div>
+
+  <!-- ── Loading ────────────────────────────────────────────────────── -->
+  @if (loading()) {
+    <div class="spinner-container">
+      <mat-progress-spinner mode="indeterminate" diameter="48" />
+    </div>
+  }
+
+  <!-- ── Empty state ───────────────────────────────────────────────── -->
+  @else if (filteredTasks().length === 0) {
+    <div class="empty-state">
+      <mat-icon class="empty-icon">task_alt</mat-icon>
+      @if (activeFilter() === 'ALL') {
+        <p>No tasks yet. Create your first one!</p>
+      } @else {
+        <p>No tasks with this status.</p>
+      }
+    </div>
+  }
+
+  <!-- ── Task grid ─────────────────────────────────────────────────── -->
+  @else {
+    <div class="task-grid">
+      @for (task of filteredTasks(); track task.id) {
+
+        <mat-card class="task-card" appearance="outlined">
+          <mat-card-header>
+            <mat-card-title class="task-title">{{ task.title }}</mat-card-title>
+          </mat-card-header>
+
+          @if (task.description) {
+            <mat-card-content>
+              <p class="task-description">{{ task.description }}</p>
+            </mat-card-content>
+          }
+
+          <mat-card-actions class="card-actions">
+            <span [class]="statusClass(task.status)">{{ statusLabel(task.status) }}</span>
+
+            <div class="card-buttons">
+              <!-- Change status -->
+              <button
+                mat-icon-button
+                [matMenuTriggerFor]="statusMenu"
+                matTooltip="Change status"
+              >
+                <mat-icon>swap_horiz</mat-icon>
+              </button>
+
+              <!-- Edit -->
+              <button
+                mat-icon-button
+                (click)="openEditDialog(task)"
+                matTooltip="Edit task"
+              >
+                <mat-icon>edit</mat-icon>
+              </button>
+
+              <!-- Delete -->
+              <button
+                mat-icon-button
+                color="warn"
+                (click)="deleteTask(task)"
+                matTooltip="Delete task"
+              >
+                <mat-icon>delete_outline</mat-icon>
+              </button>
+            </div>
+          </mat-card-actions>
+
+          <!-- Status submenu -->
+          <mat-menu #statusMenu="matMenu">
+            @for (status of allStatuses; track status) {
+              <button
+                mat-menu-item
+                (click)="changeStatus(task, status)"
+                [disabled]="task.status === status"
+              >
+                <mat-icon>{{ statusIcon(status) }}</mat-icon>
+                {{ statusLabel(status) }}
+              </button>
+            }
+          </mat-menu>
+        </mat-card>
+
+      }
+    </div>
+  }
+
+</div>

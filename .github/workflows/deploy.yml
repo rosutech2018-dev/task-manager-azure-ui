@@ -1,0 +1,56 @@
+name: Build and Deploy to Azure Static Web Apps
+
+on:
+  push:
+    branches: [ main ]
+  workflow_dispatch:
+
+jobs:
+  build-and-deploy:
+    runs-on: ubuntu-latest
+
+    steps:
+      - name: Checkout source
+        uses: actions/checkout@v4
+
+      - name: Set up Node.js
+        uses: actions/setup-node@v4
+        with:
+          node-version: '20'
+          cache: 'npm'
+
+      - name: Install dependencies
+        run: npm ci
+
+      - name: Inject API base URL
+        # Replaces the __API_BASE_URL__ placeholder in environment.prod.ts
+        # with the actual Azure App Service URL stored in the secret.
+        run: |
+          sed -i "s|__API_BASE_URL__|${{ secrets.API_BASE_URL }}|g" \
+            src/environments/environment.prod.ts
+
+      - name: Build (production)
+        run: npm run build -- --configuration production
+
+      - name: Deploy to Azure Static Web Apps
+        uses: Azure/static-web-apps-deploy@v1
+        with:
+          azure_static_web_apps_api_token: ${{ secrets.AZURE_STATIC_WEB_APPS_API_TOKEN }}
+          repo_token: ${{ secrets.GITHUB_TOKEN }}
+          action: upload
+          app_location: /
+          output_location: dist/task-manager-azure-ui/browser
+          skip_app_build: true
+
+# ─── GitHub Secrets required ──────────────────────────────────────────────────
+# AZURE_STATIC_WEB_APPS_API_TOKEN — deployment token shown in Azure Portal when
+#                                   you create the Static Web App resource
+#                                   (Settings → Deployment token)
+# API_BASE_URL                    — your App Service URL, no trailing slash
+#                                   e.g. https://task-manager-api.azurewebsites.net
+#
+# ─── One-time Azure setup ─────────────────────────────────────────────────────
+# 1. Create an Azure Static Web App (Free tier) linked to this GitHub repo.
+# 2. Copy the deployment token → add as AZURE_STATIC_WEB_APPS_API_TOKEN secret.
+# 3. Add API_BASE_URL secret with the App Service URL.
+# 4. In App Service → Configuration add ALLOWED_ORIGINS = <this static app URL>.

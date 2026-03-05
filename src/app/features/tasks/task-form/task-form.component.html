@@ -1,0 +1,60 @@
+<h2 mat-dialog-title>
+  <mat-icon>{{ isEditMode ? 'edit' : 'add_task' }}</mat-icon>
+  {{ isEditMode ? 'Edit Task' : 'New Task' }}
+</h2>
+
+<mat-dialog-content [formGroup]="form">
+
+  <mat-form-field appearance="outline" class="full-width">
+    <mat-label>Title</mat-label>
+    <input
+      matInput
+      formControlName="title"
+      placeholder="What needs to be done?"
+      maxlength="255"
+    />
+    @if (form.controls.title.hasError('required') && form.controls.title.touched) {
+      <mat-error>Title is required</mat-error>
+    }
+    @if (form.controls.title.hasError('maxlength')) {
+      <mat-error>Title cannot exceed 255 characters</mat-error>
+    }
+  </mat-form-field>
+
+  <mat-form-field appearance="outline" class="full-width">
+    <mat-label>Description</mat-label>
+    <textarea
+      matInput
+      formControlName="description"
+      placeholder="Optional description…"
+      rows="4"
+    ></textarea>
+  </mat-form-field>
+
+  @if (isEditMode) {
+    <mat-form-field appearance="outline" class="full-width">
+      <mat-label>Status</mat-label>
+      <mat-select formControlName="status">
+        @for (status of allStatuses; track status) {
+          <mat-option [value]="status">{{ statusLabels[status] }}</mat-option>
+        }
+      </mat-select>
+    </mat-form-field>
+  }
+
+</mat-dialog-content>
+
+<mat-dialog-actions align="end">
+  <button mat-button (click)="cancel()" [disabled]="saving()">Cancel</button>
+  <button
+    mat-raised-button
+    color="primary"
+    (click)="save()"
+    [disabled]="form.invalid || saving()"
+  >
+    @if (saving()) {
+      <mat-progress-spinner class="saving-spinner" diameter="18" mode="indeterminate" />
+    }
+    {{ isEditMode ? 'Update' : 'Create' }}
+  </button>
+</mat-dialog-actions>

@@ -1,0 +1,56 @@
+.app-toolbar {
+  box-shadow: 0 2px 6px rgba(0, 0, 0, 0.2);
+  position: sticky;
+  top: 0;
+  z-index: 100;
+}
+
+.toolbar-icon {
+  margin-right: 4px;
+}
+
+.app-name {
+  font-size: 20px;
+  font-weight: 500;
+  margin-left: 6px;
+}
+
+.spacer {
+  flex: 1;
+}
+
+.admin-link {
+  margin-right: 8px;
+  display: flex;
+  align-items: center;
+  gap: 4px;
+}
+
+.user-button {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  border-radius: 24px !important;
+  padding: 4px 12px !important;
+
+  .user-name {
+    max-width: 160px;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+    font-size: 14px;
+  }
+
+  .chevron {
+    font-size: 18px;
+    width: 18px;
+    height: 18px;
+  }
+}
+
+.user-role-item {
+  font-size: 13px;
+  color: rgba(0, 0, 0, 0.54);
+  padding: 8px 16px;
+  cursor: default;
+}

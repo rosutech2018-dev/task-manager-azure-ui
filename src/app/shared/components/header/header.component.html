@@ -1,0 +1,29 @@
+<mat-toolbar color="primary" class="app-toolbar">
+  <mat-icon class="toolbar-icon">task_alt</mat-icon>
+  <span class="app-name">Task Manager</span>
+
+  <span class="spacer"></span>
+
+  @if (isAdmin()) {
+    <a mat-button routerLink="/admin/users" class="admin-link">
+      <mat-icon>manage_accounts</mat-icon>
+      Admin Panel
+    </a>
+  }
+
+  <button mat-button [matMenuTriggerFor]="userMenu" class="user-button">
+    <mat-icon>account_circle</mat-icon>
+    <span class="user-name">{{ currentUser()?.username }}</span>
+    <mat-icon class="chevron">expand_more</mat-icon>
+  </button>
+
+  <mat-menu #userMenu="matMenu" xPosition="before">
+    <div class="user-role-item" mat-menu-item disabled>
+      {{ currentUser()?.role }}
+    </div>
+    <button mat-menu-item (click)="logout()">
+      <mat-icon>logout</mat-icon>
+      Sign out
+    </button>
+  </mat-menu>
+</mat-toolbar>
